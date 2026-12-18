@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Колобок Раннер</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="score-board">Очки: <span id="score">0</span></div>
+        
+        <!-- Декорации на фоне -->
+        <div class="sun"></div>
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+
+        <!-- Персонаж Колобок -->
+        <div id="kolobok">
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+            <div class="blush left"></div>
+            <div class="blush right"></div>
+            <div class="smile"></div>
+        </div>
+
+        <!-- Препятствие (Пенёк / Лиса) -->
+        <div id="obstacle"></div>
+
+        <!-- Земля (лесная тропинка) -->
+        <div class="ground"></div>
+
+        <!-- Экран проигрыша -->
+        <div id="game-over" class="hidden">
+            <h1>Лиса съела Колобка!</h1>
+            <p>Ваш счёт: <span id="final-score">0</span></p>
+            <button onclick="restartGame()">Играть снова</button>
+        </div>
+    </div>
+
+    <p class="controls-hint">Нажмите <b>Пробел</b> или кликните по экрану, чтобы прыгнуть</p>
+
+    <script>
+        const kolobok = document.getElementById("kolobok");
+        const obstacle = document.getElementById("obstacle");
+        const scoreElement = document.getElementById("score");
+        const finalScoreElement = document.getElementById("final-score");
+        const gameOverScreen = document.getElementById("game-over");
+
+        let score = 0;
+        let isGameOver = false;
+
+        // Прыжок Колобка
+        function jump() {
+            if (isGameOver) return;
+            if (!kolobok.classList.contains("jump")) {
+                kolobok.classList.add("jump");
+                setTimeout(() => {
+                    kolobok.classList.remove("jump");
+                }, 550);
+            }
+        }
+
+        // Управление с клавиатуры и мыши/тача
+        document.addEventListener("keydown", (e) => {
+            if (e.code === "Space" || e.code === "ArrowUp") jump();
+        });
+        document.querySelector(".game-container").addEventListener("click", jump);
+
+        // Проверка столкновений и подсчет очков
+        let gameLoop = setInterval(() => {
+            if (isGameOver) return;
+
+            score++;
+            scoreElement.innerText = Math.floor(score / 10);
+
+            // Получаем координаты Колобка и препятствия
+            let kolobokBottom = parseInt(window.getComputedStyle(kolobok).getPropertyValue("bottom"));
+            let obstacleLeft = parseInt(window.getComputedStyle(obstacle).getPropertyValue("left"));
+
+            // Условие столкновения
+            if (obstacleLeft < 95 && obstacleLeft > 40 && kolobokBottom <= 65) {
+                isGameOver = true;
+                obstacle.style.animation = "none";
+                kolobok.style.animation = "none";
+                finalScoreElement.innerText = Math.floor(score / 10);
+                gameOverScreen.classList.remove("hidden");
+            }
+        }, 10);
+
+        // Перезапуск игры
+        function restartGame() {
+            isGameOver = false;
+            score = 0;
+            scoreElement.innerText = "0";
+            gameOverScreen.classList.add("hidden");
+            obstacle.style.animation = "moveObstacle 1.8s infinite linear";
+            kolobok.style.animation = "roll 0.6s infinite linear";
+        }
+    </script>
+</body>
+</html>
